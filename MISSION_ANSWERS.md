@@ -153,6 +153,26 @@ Kết quả test qua Nginx đã quan sát:
 
 ## Part 3: Cloud Deployment
 
+### Exercise 3.1: Railway deployment
+
+- **Public URL:** https://lab14-production-c15215fe.up.railway.app
+- **Screenshots:** [Deployment dashboard](screenshots/dashboard.png), [Service running](screenshots/running.png), [Test results](screenshots/test.png).
+- **Kết quả xác minh CP6 đã quan sát:** `/health` trả `200`; `/ready` trả `200`, xác nhận ứng dụng kết nối Redis của Railway; `POST /ask` không có API key trả `401`, còn request có header `X-API-Key` trả `200`. Lệnh `python check_production_ready.py --static-only --public-url https://lab14-production-c15215fe.up.railway.app` cũng xác nhận `/health -> 200`.
+
+### So sánh `railway.toml` và `render.yaml`
+
+`06-lab-complete/railway.toml` là cấu hình TOML theo từng service, chỉ khai báo `[build]` với `builder = "DOCKERFILE"` và `[deploy]` với `healthcheckPath = "/health"`. File này không khai báo database hoặc environment variables; Railway quản lý Redis và biến môi trường ở cấp project/service, trong đó `REDIS_URL` tham chiếu `${{Redis.REDIS_URL}}`.
+
+`06-lab-complete/render.yaml` là YAML Blueprint mô tả `services`, gồm web service dùng Docker và `healthCheckPath: /health`, cùng schema `envVars`. Secret được khai báo bằng `sync: false` hoặc `generateValue: true` để giá trị không nằm trong Git; Blueprint cũng có thể khai báo managed datastores.
+
+Hai nền tảng tổ chức cấu hình khác nhau: Railway tách build/deploy theo service khỏi phần nối service ở cấp project; Render Blueprint tập trung hạ tầng và schema biến môi trường trong một YAML khai báo để có thể triển khai lặp lại.
+
+### Exercise 3.3: GCP Cloud Run (`cloudbuild.yaml` & `service.yaml`)
+
+- Theo mô tả trong `03-cloud-deployment/production-cloud-run/cloudbuild.yaml`, pipeline chạy khi push lên `main` và gồm bốn bước nối tiếp: `test` chạy `pytest tests/` trong `python:3.11-slim`; `build` tạo image tag `$COMMIT_SHA` và `latest` với `--cache-from`; `push` đẩy mọi tag lên `gcr.io/$PROJECT_ID/ai-agent`.
+- Bước `deploy` dùng `gcloud run deploy` tại `asia-southeast1`, cấu hình 1–10 instances, RAM `512Mi`, và lấy `OPENAI_API_KEY` từ Secret Manager.
+- `03-cloud-deployment/production-cloud-run/service.yaml` khai báo Knative `Service` với `containerConcurrency: 80`, CPU/memory requests và limits, cùng secret `secretKeyRef` cho `OPENAI_API_KEY` và `AGENT_API_KEY`.
+- Manifest cũng cấu hình `livenessProbe` tại `/health` và `startupProbe` tại `/ready`.
 
 ## Part 4: API Security
 
@@ -301,7 +321,8 @@ Kết quả đã quan sát khi chạy `docker compose -p k5-day14-scaling up -d 
 
 ## AI log
 
-AI đã hỗ trợ phân tích `01-localhost-vs-production/develop/app.py` và `01-localhost-vs-production/production/app.py` cùng `production/config.py`, đối chiếu line number với nội dung file và sắp xếp câu trả lời Part 1. Sinh viên đã tự chạy các local server, thực hiện các lệnh curl và xác nhận các output được ghi ở Exercise 1.2. Với Part 2, AI hỗ trợ đối chiếu chi tiết Dockerfile/Compose và định dạng câu trả lời từ số đo `docker images` cùng output curl qua Nginx do sinh viên đã chạy và xác nhận. Với Part 4, AI hỗ trợ phân tích `auth.py`, `rate_limiter.py`, `cost_guard.py` và định dạng các kết quả curl `401`/`403`/`200`/`429` thực tế của sinh viên, trong đó JWT được che bằng placeholder. Với Part 5, AI hỗ trợ phân tích code trong `05-scaling-reliability/` và tóm tắt output SIGTERM graceful shutdown cùng kết quả `test_stateless.py` thực tế của sinh viên khi chạy 3 instances. Với Part 6, AI hỗ trợ thiết kế và triển khai các TODO trong `06-lab-complete/app/*`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `railway.toml` và `render.yaml`. Sinh viên đã chạy `python check_production_ready.py` (có Docker) trong WSL2 và xác nhận `PASS 12/12 (43/43 checks passed)`.
+AI đã hỗ trợ phân tích `01-localhost-vs-production/develop/app.py` và `01-localhost-vs-production/production/app.py` cùng `production/config.py`, đối chiếu line number với nội dung file và sắp xếp câu trả lời Part 1. Sinh viên đã tự chạy các local server, thực hiện các lệnh curl và xác nhận các output được ghi ở Exercise 1.2. Với Part 2, AI hỗ trợ đối chiếu chi tiết Dockerfile/Compose và định dạng câu trả lời từ số đo `docker images` cùng output curl qua Nginx do sinh viên đã chạy và xác nhận. Với Part 4, AI hỗ trợ phân tích `auth.py`, `rate_limiter.py`, `cost_guard.py` và định dạng các kết quả curl `401`/`403`/`200`/`429` thực tế của sinh viên, trong đó JWT được che bằng placeholder. Với Part 5, AI hỗ trợ phân tích code trong `05-scaling-reliability/` và tóm tắt output SIGTERM graceful shutdown cùng kết quả `test_stateless.py` thực tế của sinh viên khi chạy 3 instances. Với Part 6, AI hỗ trợ thiết kế và triển khai các TODO trong `06-lab-complete/app/*`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `railway.toml` và `render.yaml`. Sinh viên đã chạy `python check_production_ready.py` (có Docker) trong WSL2 và xác nhận `PASS 12/12 (43/43 checks passed)`. Với Part 3 / CP6, AI hỗ trợ xử lý thông tin triển khai Railway (`PORT=8080`, URL HTTPS và tham chiếu biến Redis) và trình bày `DEPLOYMENT.md` cùng câu trả lời Part 3, gồm so sánh Railway/Render và tóm tắt pipeline Cloud Run. Sinh viên đã deploy lên Railway và xác nhận các trạng thái `200 / 200 / 401 / 200`.
+
 
 
 

@@ -112,6 +112,12 @@ KNOWLEDGE_BASE: list[tuple[list[str], str]] = [
     (["cloud run", "serverless", "railway", "render"],
      "Cloud Run, Railway, Render là nền tảng chạy container managed: tự scale, tự cấp HTTPS, "
      "bạn chỉ cần cung cấp image và biến môi trường."),
+    (["jwt"],
+     "JWT là token có chữ ký để xác minh danh tính và có thể hết hạn theo thời gian; API key thường "
+     "là một khóa bí mật dùng trực tiếp trong request."),
+    (["hpa"],
+     "Kubernetes HPA tự động scale dựa trên CPU, memory và custom metrics để điều chỉnh số replicas "
+     "theo tải của ứng dụng."),
 ]
 
 # Agent v1 không có retrieval → chỉ "biết" vài câu chung chung như mock cũ
