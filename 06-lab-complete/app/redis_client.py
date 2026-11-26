@@ -1,15 +1,42 @@
-"""
-Kết nối Redis dùng chung cho rate limiter và cost guard.
+"""Redis client dùng chung cho các thành phần stateful."""
 
-Yêu cầu:
-  • Đọc REDIS_URL từ config
-  • App vẫn phải KHỞI ĐỘNG ĐƯỢC khi Redis chưa sẵn sàng (đừng ping Redis lúc import)
-  • redis_healthy() dùng cho GET /ready: Redis không kết nối được → False
-"""
+import logging
 
-r = None  # TODO: tạo client, vd redis.from_url(settings.redis_url, decode_responses=True)
+import redis
+
+from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+r = None
+if settings.redis_url:
+    try:
+        r = redis.from_url(
+            settings.redis_url,
+            decode_responses=True,
+            socket_connect_timeout=1.5,
+            socket_timeout=1.5,
+        )
+    except Exception:
+        logger.warning("Redis client configuration failed; using local fallback")
+        r = None
 
 
 def redis_healthy() -> bool:
-    # TODO: ping Redis; lỗi kết nối → False
-    return False
+    """Return whether Redis responds to a ping without blocking app startup."""
+    if r is None:
+        return False
+    try:
+        return bool(r.ping())
+    except Exception:
+        return False
+
+
+def close_redis() -> None:
+    """Close the Redis connection pool during application shutdown."""
+    if r is None:
+        return
+    try:
+        r.close()
+    except Exception:
+        logger.warning("Redis client close failed")
