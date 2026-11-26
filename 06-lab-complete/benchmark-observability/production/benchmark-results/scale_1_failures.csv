@@ -1,3 +1,2 @@
 Method,Name,Error,Occurrences,First Seen,Last Seen
-GET,/health,HTTPError('502 Server Error: Bad Gateway for url: /health'),57,2026-11-26T16:48:41Z,2026-11-26T16:48:54Z
-POST,/ask,HTTPError('502 Server Error: Bad Gateway for url: /ask'),657,2026-11-26T16:48:41Z,2026-11-26T16:48:54Z
+POST,/ask,HTTPError('503 Server Error: Service Unavailable for url: /ask'),71,2026-11-26T17:02:18Z,2026-11-26T17:04:13Z

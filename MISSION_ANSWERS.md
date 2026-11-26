@@ -1,5 +1,10 @@
 ﻿# Day 14 Lab - Mission Answers
 
+> **Student Name:** Hồ Anh Tú  
+> **Student ID:** 2A202603811  
+> **Class:** L3B  
+> **Date:** 2026-11-26  
+
 ## Part 1: Localhost vs Production
 
 ### Exercise 1.1: Anti-patterns found
@@ -323,9 +328,7 @@ Kết quả đã quan sát khi chạy `docker compose -p k5-day14-scaling up -d 
 
 AI đã hỗ trợ phân tích `01-localhost-vs-production/develop/app.py` và `01-localhost-vs-production/production/app.py` cùng `production/config.py`, đối chiếu line number với nội dung file và sắp xếp câu trả lời Part 1. Sinh viên đã tự chạy các local server, thực hiện các lệnh curl và xác nhận các output được ghi ở Exercise 1.2. Với Part 2, AI hỗ trợ đối chiếu chi tiết Dockerfile/Compose và định dạng câu trả lời từ số đo `docker images` cùng output curl qua Nginx do sinh viên đã chạy và xác nhận. Với Part 4, AI hỗ trợ phân tích `auth.py`, `rate_limiter.py`, `cost_guard.py` và định dạng các kết quả curl `401`/`403`/`200`/`429` thực tế của sinh viên, trong đó JWT được che bằng placeholder. Với Part 5, AI hỗ trợ phân tích code trong `05-scaling-reliability/` và tóm tắt output SIGTERM graceful shutdown cùng kết quả `test_stateless.py` thực tế của sinh viên khi chạy 3 instances. Với Part 6, AI hỗ trợ thiết kế và triển khai các TODO trong `06-lab-complete/app/*`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `railway.toml` và `render.yaml`. Sinh viên đã chạy `python check_production_ready.py` (có Docker) trong WSL2 và xác nhận `PASS 12/12 (43/43 checks passed)`. Với Part 3 / CP6, AI hỗ trợ xử lý thông tin triển khai Railway (`PORT=8080`, URL HTTPS và tham chiếu biến Redis) và trình bày `DEPLOYMENT.md` cùng câu trả lời Part 3, gồm so sánh Railway/Render và tóm tắt pipeline Cloud Run. Sinh viên đã deploy lên Railway và xác nhận các trạng thái `200 / 200 / 401 / 200`.
 
-
-
-
+Với Part 7 / CP7 & CP8 (Benchmark & Observability), AI hỗ trợ xử lý vấn đề dependencies trong production Dockerfile (`--prefix=/install`), sắp xếp lệnh load test và eval, phân tích dữ liệu concurrency/tail latency, giải thích nguyên nhân 502 và downstream queuing delay, đồng thời ghi lại thời gian alert firing trong các chaos test. Sinh viên đã tự chạy các lệnh, chụp đủ 4 ảnh dashboard/trace/alert và xác nhận accuracy eval đạt 100% trên golden dataset.
 
 
 
